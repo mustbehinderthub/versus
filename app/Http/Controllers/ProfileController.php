@@ -3,30 +3,44 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
+use App\Models\UserImage;
+use App\Services\LeaderboardService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display the user's profile form.
-     */
-    public function edit(Request $request): Response
+    public function __construct(
+        protected LeaderboardService $leaderboardService,
+    ) {}
+
+    public function show(User $user): Response
     {
-        return Inertia::render('Profile/Edit', [
-            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
-            'status' => session('status'),
+        return Inertia::render('Profile/Show', [
+            'profileUser' => $user->load(['images', 'categoryEntries.category']),
+            'rank' => $this->leaderboardService->getUserRank($user->id),
         ]);
     }
 
-    /**
-     * Update the user's profile information.
-     */
+    public function edit(Request $request): Response
+    {
+        $user = $request->user();
+
+        return Inertia::render('Profile/Edit', [
+            'mustVerifyEmail' => $user instanceof MustVerifyEmail,
+            'status' => session('status'),
+            'images' => $user->images,
+            'entries' => $user->categoryEntries()->with('category')->get(),
+        ]);
+    }
+
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $request->user()->fill($request->validated());
@@ -40,9 +54,68 @@ class ProfileController extends Controller
         return Redirect::route('profile.edit');
     }
 
-    /**
-     * Delete the user's account.
-     */
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'username' => 'nullable|string|max:30|unique:users,username,' . $request->user()->id,
+            'bio' => 'nullable|string|max:500',
+            'avatar' => 'nullable|image|max:2048',
+        ]);
+
+        $user = $request->user();
+
+        $user->username = $request->input('username');
+        $user->bio = $request->input('bio');
+
+        if ($request->hasFile('avatar')) {
+            $path = $request->file('avatar')->store('avatars', 'public');
+            $user->avatar_url = Storage::disk('public')->url($path);
+        }
+
+        $user->save();
+
+        return back()->with('success', 'Profile updated.');
+    }
+
+    public function uploadImage(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'image' => 'required|image|max:5120',
+        ]);
+
+        $user = $request->user();
+
+        if ($user->images()->count() >= 5) {
+            return back()->withErrors(['image' => 'You can have a maximum of 5 images.']);
+        }
+
+        $path = $request->file('image')->store('user-images', 'public');
+        $maxSort = $user->images()->max('sort_order') ?? -1;
+
+        $user->images()->create([
+            'image_url' => Storage::disk('public')->url($path),
+            'storage_path' => $path,
+            'sort_order' => $maxSort + 1,
+        ]);
+
+        return back()->with('success', 'Image uploaded.');
+    }
+
+    public function deleteImage(UserImage $image): RedirectResponse
+    {
+        if ($image->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        if ($image->storage_path) {
+            Storage::disk('public')->delete($image->storage_path);
+        }
+
+        $image->delete();
+
+        return back()->with('success', 'Image deleted.');
+    }
+
     public function destroy(Request $request): RedirectResponse
     {
         $request->validate([
