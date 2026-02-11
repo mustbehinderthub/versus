@@ -19,7 +19,7 @@ class BattleController extends Controller
     public function index(): Response
     {
         return Inertia::render('Battle/Index', [
-            'categories' => Category::active()->orderBy('sort_order')->get(),
+            'categories' => Category::active()->withCount('entries')->orderBy('sort_order')->get(),
         ]);
     }
 
@@ -32,7 +32,16 @@ class BattleController extends Controller
 
         $type = $request->input('type', 'profile');
         $categoryId = $request->input('category_id');
-        $matchup = $this->battleService->getMatchup($type, $categoryId, $request->user()->id);
+        $raw = $this->battleService->getMatchup($type, $categoryId, $request->user()->id);
+
+        $matchup = [];
+        if (!empty($raw)) {
+            $matchup = [
+                'battle' => $raw['battle'],
+                'contestantA' => $raw['contestants'][0] ?? null,
+                'contestantB' => $raw['contestants'][1] ?? null,
+            ];
+        }
 
         $category = $categoryId ? Category::find($categoryId) : null;
 
