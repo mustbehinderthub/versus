@@ -22,12 +22,22 @@ const currentUserId = page.props.auth?.user?.id;
     <Head :title="(category?.name || 'Category') + ' Leaderboard'" />
 
     <AuthenticatedLayout>
-        <div class="py-6 px-4 max-w-4xl mx-auto">
-            <div class="mb-6">
-                <h1 class="text-2xl font-bold text-white">{{ category?.name }} Leaderboard</h1>
-                <p v-if="category?.description" class="text-gray-400 text-sm mt-1">{{ category.description }}</p>
+        <div class="py-12 px-4 max-w-6xl mx-auto">
+            <div class="text-center mb-8">
+                <h1 class="text-5xl font-black text-white neon-text mb-3">
+                    {{ category?.name?.toUpperCase() || 'CATEGORY' }} LEADERBOARD
+                </h1>
+                <p v-if="category?.description" class="text-gray-400 text-lg">
+                    {{ category.description }}
+                </p>
             </div>
-            <LeaderboardTable :entries="leaderboard" :current-user-id="currentUserId" />
+
+            <div class="glass rounded-2xl p-6">
+                <LeaderboardTable
+                    :entries="leaderboard"
+                    :current-user-id="currentUserId"
+                />
+            </div>
         </div>
     </AuthenticatedLayout>
 </template>

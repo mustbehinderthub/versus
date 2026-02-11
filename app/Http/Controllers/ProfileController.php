@@ -5,13 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
 use App\Models\UserImage;
+use App\Services\ImageUploadService;
 use App\Services\LeaderboardService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,6 +19,7 @@ class ProfileController extends Controller
 {
     public function __construct(
         protected LeaderboardService $leaderboardService,
+        protected ImageUploadService $imageUploadService,
     ) {}
 
     public function show(User $user): Response
@@ -68,8 +69,7 @@ class ProfileController extends Controller
         $user->bio = $request->input('bio');
 
         if ($request->hasFile('avatar')) {
-            $path = $request->file('avatar')->store('avatars', 'public');
-            $user->avatar_url = Storage::disk('public')->url($path);
+            $user->avatar_url = $this->imageUploadService->uploadAvatar($request->file('avatar'), $user);
         }
 
         $user->save();
@@ -89,12 +89,12 @@ class ProfileController extends Controller
             return back()->withErrors(['image' => 'You can have a maximum of 5 images.']);
         }
 
-        $path = $request->file('image')->store('user-images', 'public');
+        $result = $this->imageUploadService->uploadImage($request->file('image'));
         $maxSort = $user->images()->max('sort_order') ?? -1;
 
         $user->images()->create([
-            'image_url' => Storage::disk('public')->url($path),
-            'storage_path' => $path,
+            'image_url' => $result['url'],
+            'storage_path' => $result['path'],
             'sort_order' => $maxSort + 1,
         ]);
 
@@ -108,7 +108,7 @@ class ProfileController extends Controller
         }
 
         if ($image->storage_path) {
-            Storage::disk('public')->delete($image->storage_path);
+            $this->imageUploadService->delete($image->storage_path);
         }
 
         $image->delete();

@@ -60,6 +60,19 @@ return [
             'report' => false,
         ],
 
+        'supabase' => [
+            'driver' => 's3',
+            'key' => env('SUPABASE_SERVICE_KEY'),
+            'secret' => env('SUPABASE_SERVICE_KEY'),
+            'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
+            'bucket' => env('SUPABASE_BUCKET', 'versus-images'),
+            'url' => env('SUPABASE_URL') ? env('SUPABASE_URL') . '/storage/v1/s3' : null,
+            'endpoint' => env('SUPABASE_URL') ? env('SUPABASE_URL') . '/storage/v1/s3' : null,
+            'use_path_style_endpoint' => true,
+            'throw' => false,
+            'report' => false,
+        ],
+
     ],
 
     /*

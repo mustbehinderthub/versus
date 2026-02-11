@@ -60,6 +60,17 @@ class BattleController extends Controller
             return back()->with('error', 'Unauthorized.');
         }
 
+        $winnerId = $request->input('winner_id');
+        if ($battle->battle_type === 'profile') {
+            if (!in_array($winnerId, [$battle->user_a_id, $battle->user_b_id])) {
+                return back()->with('error', 'Invalid winner.');
+            }
+        } else {
+            if (!in_array($winnerId, [$battle->entry_a_id, $battle->entry_b_id])) {
+                return back()->with('error', 'Invalid winner.');
+            }
+        }
+
         $result = $this->battleService->recordVote(
             $battle,
             $request->input('winner_id'),

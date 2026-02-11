@@ -1,11 +1,15 @@
 <script setup>
-import { ref, computed } from 'vue';
-import ApplicationLogo from '@/Components/ApplicationLogo.vue';
+import { ref, computed, defineAsyncComponent } from 'vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
+import ParticleField from '@/Components/3D/ParticleField.vue';
 import { Link, usePage } from '@inertiajs/vue3';
+
+const VantaBackground = defineAsyncComponent(() =>
+    import('@/Components/3D/VantaBackground.vue')
+);
 
 const showingNavigationDropdown = ref(false);
 const page = usePage();
@@ -13,16 +17,21 @@ const user = computed(() => page.props.auth?.user);
 </script>
 
 <template>
-    <div>
-        <div class="min-h-screen bg-gray-900 pb-20 md:pb-0">
+    <div class="relative">
+        <!-- 3D Background layers -->
+        <VantaBackground effect="net" />
+        <ParticleField />
+
+        <!-- Main content wrapper -->
+        <div class="relative z-10 min-h-screen pb-20 md:pb-0">
             <!-- Top Navigation -->
-            <nav class="border-b border-gray-800 bg-gray-900">
+            <nav class="glass border-b border-violet-500/10 sticky top-0 z-50">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex h-16 justify-between">
                         <div class="flex">
                             <div class="flex shrink-0 items-center">
                                 <Link :href="route('dashboard')">
-                                    <span class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-pink-500">
+                                    <span class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-pink-400 to-cyan-400 neon-text tracking-wider">
                                         VERSUS
                                     </span>
                                 </Link>
@@ -51,12 +60,12 @@ const user = computed(() => page.props.auth?.user);
                                         <span class="inline-flex rounded-md">
                                             <button
                                                 type="button"
-                                                class="inline-flex items-center rounded-md border border-transparent bg-gray-800 px-3 py-2 text-sm font-medium leading-4 text-gray-300 transition duration-150 ease-in-out hover:text-white focus:outline-none"
+                                                class="inline-flex items-center rounded-lg border border-violet-500/20 bg-violet-500/10 px-3 py-2 text-sm font-medium leading-4 text-gray-200 transition duration-150 ease-in-out hover:bg-violet-500/20 hover:text-white focus:outline-none"
                                             >
                                                 <img
                                                     v-if="user?.avatar_url"
                                                     :src="user.avatar_url"
-                                                    class="w-6 h-6 rounded-full mr-2"
+                                                    class="w-6 h-6 rounded-full mr-2 ring-1 ring-violet-400/50"
                                                 />
                                                 {{ user?.name }}
                                                 <svg class="-me-0.5 ms-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -82,7 +91,7 @@ const user = computed(() => page.props.auth?.user);
                         <div class="-me-2 flex items-center sm:hidden">
                             <button
                                 @click="showingNavigationDropdown = !showingNavigationDropdown"
-                                class="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition hover:bg-gray-800 hover:text-white focus:bg-gray-800 focus:text-white focus:outline-none"
+                                class="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition hover:bg-violet-500/10 hover:text-white focus:outline-none"
                             >
                                 <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                                     <path
@@ -102,43 +111,24 @@ const user = computed(() => page.props.auth?.user);
                 </div>
 
                 <!-- Responsive nav menu -->
-                <div :class="{ block: showingNavigationDropdown, hidden: !showingNavigationDropdown }" class="sm:hidden">
+                <div :class="{ block: showingNavigationDropdown, hidden: !showingNavigationDropdown }" class="sm:hidden glass">
                     <div class="space-y-1 pb-3 pt-2">
-                        <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                            Dashboard
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('battle.index')" :active="route().current('battle.*')">
-                            Battle
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('leaderboard.global')" :active="route().current('leaderboard.*')">
-                            Leaderboard
-                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">Dashboard</ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('battle.index')" :active="route().current('battle.*')">Battle</ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('leaderboard.global')" :active="route().current('leaderboard.*')">Leaderboard</ResponsiveNavLink>
                     </div>
-
-                    <div class="border-t border-gray-700 pb-1 pt-4">
+                    <div class="border-t border-violet-500/10 pb-1 pt-4">
                         <div class="px-4">
                             <div class="text-base font-medium text-white">{{ user?.name }}</div>
                             <div class="text-sm font-medium text-gray-400">{{ user?.email }}</div>
                         </div>
-
                         <div class="mt-3 space-y-1">
-                            <ResponsiveNavLink :href="route('profile.edit')">
-                                Profile
-                            </ResponsiveNavLink>
-                            <ResponsiveNavLink :href="route('logout')" method="post" as="button">
-                                Log Out
-                            </ResponsiveNavLink>
+                            <ResponsiveNavLink :href="route('profile.edit')">Profile</ResponsiveNavLink>
+                            <ResponsiveNavLink :href="route('logout')" method="post" as="button">Log Out</ResponsiveNavLink>
                         </div>
                     </div>
                 </div>
             </nav>
-
-            <!-- Page Heading -->
-            <header v-if="$slots.header" class="bg-gray-800 shadow">
-                <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-                    <slot name="header" />
-                </div>
-            </header>
 
             <!-- Page Content -->
             <main>
@@ -147,12 +137,12 @@ const user = computed(() => page.props.auth?.user);
         </div>
 
         <!-- Mobile Bottom Navigation -->
-        <nav class="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 sm:hidden z-40">
+        <nav class="fixed bottom-0 left-0 right-0 glass border-t border-violet-500/20 sm:hidden z-40">
             <div class="flex justify-around py-2">
                 <Link
                     :href="route('dashboard')"
                     class="flex flex-col items-center px-3 py-1 text-xs transition-colors"
-                    :class="route().current('dashboard') ? 'text-violet-400' : 'text-gray-500'"
+                    :class="route().current('dashboard') ? 'text-violet-400' : 'text-gray-500 hover:text-gray-300'"
                 >
                     <svg class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -162,7 +152,7 @@ const user = computed(() => page.props.auth?.user);
                 <Link
                     :href="route('battle.index')"
                     class="flex flex-col items-center px-3 py-1 text-xs transition-colors"
-                    :class="route().current('battle.*') ? 'text-violet-400' : 'text-gray-500'"
+                    :class="route().current('battle.*') ? 'text-violet-400' : 'text-gray-500 hover:text-gray-300'"
                 >
                     <svg class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -172,7 +162,7 @@ const user = computed(() => page.props.auth?.user);
                 <Link
                     :href="route('leaderboard.global')"
                     class="flex flex-col items-center px-3 py-1 text-xs transition-colors"
-                    :class="route().current('leaderboard.*') ? 'text-violet-400' : 'text-gray-500'"
+                    :class="route().current('leaderboard.*') ? 'text-violet-400' : 'text-gray-500 hover:text-gray-300'"
                 >
                     <svg class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -182,7 +172,7 @@ const user = computed(() => page.props.auth?.user);
                 <Link
                     :href="route('profile.edit')"
                     class="flex flex-col items-center px-3 py-1 text-xs transition-colors"
-                    :class="route().current('profile.*') ? 'text-violet-400' : 'text-gray-500'"
+                    :class="route().current('profile.*') ? 'text-violet-400' : 'text-gray-500 hover:text-gray-300'"
                 >
                     <svg class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />

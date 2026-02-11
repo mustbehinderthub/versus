@@ -21,14 +21,26 @@ services:
       - key: DB_PORT
         value: "5432"
       - key: DB_DATABASE
-        sync: false
+        value: postgres
       - key: DB_USERNAME
-        sync: false
+        value: postgres
       - key: DB_PASSWORD
         sync: false
       - key: SESSION_DRIVER
         value: cookie
       - key: CACHE_STORE
         value: file
+      - key: QUEUE_CONNECTION
+        value: sync
       - key: LOG_CHANNEL
         value: stderr
+      - key: FILESYSTEM_DISK
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: versus-images
